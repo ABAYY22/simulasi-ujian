@@ -1,0 +1,1596 @@
+```html
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif untuk latihan senbud (50 Soal)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar untuk navigator soal di mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Sticky Header & Progress Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Title & Subtitle -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+              Kuis Interaktif Seni Budaya (50 Soal)
+            </h1>
+            <p class="text-xs text-slate-500">Seni Rupa • Seni Musik • Seni Tari • Seni Teater</p>
+          </div>
+        </div>
+
+        <!-- Mode Toggle & Reset Action -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-2">
+          <!-- Mode Switcher -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Mode Pengerjaan">
+            <button
+              id="btnModePractice"
+              type="button"
+              onclick="switchMode('practice')"
+              class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-indigo-700 shadow-sm"
+            >
+              Mode Latihan (Langsung Cek)
+            </button>
+            <button
+              id="btnModeExam"
+              type="button"
+              onclick="switchMode('exam')"
+              class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900"
+            >
+              Mode Ujian
+            </button>
+          </div>
+
+          <!-- Reset Button -->
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors"
+            title="Ulangi kuis dari awal"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats & Progress Bar -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600 mb-1.5">
+          <div class="flex items-center gap-3">
+            <span>Terjawab: <strong id="statAnswered" class="text-slate-900">0</strong> / 50</span>
+            <span id="statScoreWrap" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Benar: <strong id="statCorrect">0</strong> • Skor: <strong id="statScore">0</strong>
+            </span>
+          </div>
+          <span id="statPercent" class="font-semibold text-indigo-600">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div
+            id="progressBar"
+            class="h-full bg-gradient-to-r from-indigo-600 to-violet-500 rounded-full transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- Filter Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
+      <button
+        type="button"
+        data-filter="all"
+        onclick="setFilter('all')"
+        class="filter-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm"
+      >
+        Semua Soal (50)
+      </button>
+      <button
+        type="button"
+        data-filter="A"
+        onclick="setFilter('A')"
+        class="filter-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+      >
+        Bagian A: Pilihan Ganda (1–30)
+      </button>
+      <button
+        type="button"
+        data-filter="B"
+        onclick="setFilter('B')"
+        class="filter-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+      >
+        Bagian B: Multiple Response (31–40)
+      </button>
+      <button
+        type="button"
+        data-filter="C"
+        onclick="setFilter('C')"
+        class="filter-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+      >
+        Bagian C: Benar–Salah (41–50)
+      </button>
+    </div>
+
+    <!-- Banner Info Mode -->
+    <div id="modeBanner" class="mb-6 p-3.5 sm:p-4 rounded-2xl bg-indigo-50/80 border border-indigo-100 flex items-start gap-3">
+      <div class="p-1.5 rounded-lg bg-indigo-100 text-indigo-700 shrink-0 mt-0.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="text-xs sm:text-sm text-indigo-950 leading-relaxed" id="modeBannerText">
+        <strong>Mode Latihan Aktif:</strong> Klik langsung jawaban pada soal Pilihan Ganda atau Benar–Salah untuk segera mengetahui hasil dan pembahasannya. Untuk <em>Multiple Response</em> (Nomor 31–40), centang semua pernyataan yang tepat lalu tekan <strong>Cek Jawaban</strong>.
+      </div>
+    </div>
+
+    <!-- Exam Result Summary Card (Muncul saat Mode Ujian dikumpulkan) -->
+    <section id="examSummaryCard" class="hidden mb-8 p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-md animate-fade-in">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 mb-2">
+            Hasil Akhir Evaluasi
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Rekap Nilai Ujian Seni Budaya</h2>
+          <p class="text-sm text-slate-500 mt-1">Gulir ke bawah untuk meninjau jawaban dan pembahasan lengkap setiap soal.</p>
+        </div>
+        <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div class="text-center px-3">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Nilai Akhir</div>
+            <div id="finalGrade" class="text-4xl font-black text-indigo-600 mt-0.5">0</div>
+            <div class="text-[11px] text-slate-400">Skala 100</div>
+          </div>
+          <div class="h-12 w-px bg-slate-200"></div>
+          <div class="text-sm space-y-1 pr-2">
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-slate-500">Total Benar:</span>
+              <strong id="finalCorrectCount" class="text-emerald-600">0 / 50</strong>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <span class="text-slate-500">Total Salah / Kosong:</span>
+              <strong id="finalWrongCount" class="text-rose-600">0 / 50</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breakdown per Section -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-semibold text-slate-500">Bagian A • Pilihan Ganda</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="secAScore" class="text-xl font-bold text-slate-900">0 / 30</span>
+            <span id="secAPercent" class="text-xs font-semibold text-indigo-600">0%</span>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-semibold text-slate-500">Bagian B • Multiple Response</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="secBScore" class="text-xl font-bold text-slate-900">0 / 10</span>
+            <span id="secBPercent" class="text-xs font-semibold text-indigo-600">0%</span>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs font-semibold text-slate-500">Bagian C • Benar–Salah</div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="secCScore" class="text-xl font-bold text-slate-900">0 / 10</span>
+            <span id="secCPercent" class="text-xs font-semibold text-indigo-600">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout Grid: Questions List + Sticky Navigator Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Question Cards -->
+      <div class="lg:col-span-8 space-y-5" id="questionsContainer"></div>
+
+      <!-- Right Column: Question Number Navigator -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-32 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-900">Navigator Nomor Soal</h2>
+            <span class="text-xs text-slate-500">Klik untuk lompat</span>
+          </div>
+
+          <!-- Legend -->
+          <div id="navLegend" class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 mb-3 pb-3 border-b border-slate-100">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Belum
+            </span>
+            <span id="legendAnswered" class="hidden inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-indigo-600"></span> Dijawab
+            </span>
+            <span id="legendCorrect" class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-500"></span> Benar
+            </span>
+            <span id="legendWrong" class="inline-flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-rose-500"></span> Salah
+            </span>
+          </div>
+
+          <!-- Grid 1 - 50 -->
+          <div id="navigatorGrid" class="grid grid-cols-10 sm:grid-cols-10 lg:grid-cols-5 xl:grid-cols-10 gap-1.5"></div>
+
+          <!-- Submit Exam Button (Only visible in Exam mode before submission) -->
+          <div id="examSubmitBox" class="hidden mt-5 pt-4 border-t border-slate-100">
+            <button
+              type="button"
+              onclick="submitExam()"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition-all active:scale-[0.99]"
+            >
+              Kumpulkan & Lihat Hasil
+            </button>
+            <p class="text-[11px] text-slate-400 text-center mt-2">
+              Pastikan semua nomor sudah terisi sebelum dikumpulkan.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Submit Action for Mobile Convenience in Exam Mode -->
+    <div id="bottomExamSubmitWrap" class="hidden mt-8 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm text-center">
+      <p class="text-sm text-slate-600 mb-3">Sudah selesai mengerjakan seluruh soal ujian?</p>
+      <button
+        type="button"
+        onclick="submitExam()"
+        class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-md transition-all"
+      >
+        Kumpulkan & Lihat Hasil Sekarang
+      </button>
+    </div>
+  </main>
+
+  <!-- Custom Modal Confirmation (Pengganti alert/confirm) -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 animate-fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modalIconWrap" class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      </div>
+      <p id="modalMessage" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onclick="closeModal()"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+        >
+          Batal
+        </button>
+        <button
+          id="modalConfirmBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
+        >
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+  <script>
+    /**
+     * Bank Soal Lengkap (50 Soal Seni Budaya)
+     * Bagian A (1-30): Pilihan Ganda (type: 'single')
+     * Bagian B (31-40): Multiple Response (type: 'multi')
+     * Bagian C (41-50): Benar - Salah (type: 'tf')
+     */
+    const QUESTIONS = [
+      // ================= BAGIAN A: PILIHAN GANDA (1 - 30) =================
+      {
+        id: 1,
+        section: 'A',
+        type: 'single',
+        question: 'Seorang pelukis menggambar batang pohon dengan goresan kuas yang terlihat kasar, namun ketika permukaan kanvas tersebut diraba dengan tangan terasa licin dan rata. Unsur seni rupa yang tampak pada lukisan tersebut adalah ….',
+        options: [
+          { key: 'A', text: 'tekstur nyata' },
+          { key: 'B', text: 'tekstur semu' },
+          { key: 'C', text: 'ruang nyata' },
+          { key: 'D', text: 'bentuk geometris' },
+        ],
+        answer: ['B'],
+        explanation: 'Tekstur semu adalah kesan permukaan benda yang terlihat berbeda antara penglihatan mata dan rabaan tangan (terlihat kasar secara visual, tetapi halus ketika diraba).',
+      },
+      {
+        id: 2,
+        section: 'A',
+        type: 'single',
+        question: 'Gabungan dari beberapa garis yang saling bertemu ujung dan pangkalnya sehingga membentuk suatu area datar yang memiliki ukuran panjang dan lebar disebut ….',
+        options: [
+          { key: 'A', text: 'titik' },
+          { key: 'B', text: 'bentuk' },
+          { key: 'C', text: 'bidang' },
+          { key: 'D', text: 'ruang' },
+        ],
+        answer: ['C'],
+        explanation: 'Bidang merupakan unsur seni rupa 2 dimensi yang terbentuk dari pertemuan beberapa garis yang menutup suatu area datar (memiliki panjang dan lebar).',
+      },
+      {
+        id: 3,
+        section: 'A',
+        type: 'single',
+        question: 'Dalam tahapan berkarya seni rupa tiga dimensi seperti membuat patung dari tanah liat, langkah yang tepat dilakukan setelah membuat desain/sketsa dari berbagai sudut pandang dan menyiapkan alat serta bahan adalah ….',
+        options: [
+          { key: 'A', text: 'melapisi karya dengan vernis agar mengilap' },
+          { key: 'B', text: 'membentuk objek menggunakan teknik membutsir' },
+          { key: 'C', text: 'memamerkan karya di ruang galeri seni' },
+          { key: 'D', text: 'menentukan gagasan atau tema awal karya' },
+        ],
+        answer: ['B'],
+        explanation: 'Urutan berkarya 3D adalah: (1) mencari ide/tema, (2) membuat desain/sketsa dari berbagai sudut pandang, (3) menyiapkan alat dan bahan, (4) membentuk karya sesuai teknik bahan (membutsir untuk tanah liat), dan (5) finishing (penghalusan/pelapisan).',
+      },
+      {
+        id: 4,
+        section: 'A',
+        type: 'single',
+        question: 'Pada sebuah poster edukasi, judul utama dicetak dengan ukuran huruf paling besar dan warna kontras di bagian tengah atas agar langsung menarik perhatian pembaca pertama kali. Prinsip seni rupa yang diterapkan pada poster tersebut adalah ….',
+        options: [
+          { key: 'A', text: 'irama (rhythm)' },
+          { key: 'B', text: 'proporsi (proportion)' },
+          { key: 'C', text: 'penekanan (emphasis)' },
+          { key: 'D', text: 'gradasi (gradation)' },
+        ],
+        answer: ['C'],
+        explanation: 'Penekanan (emphasis) atau pusat perhatian (center of interest) adalah prinsip yang membuat bagian tertentu lebih menonjol dibandingkan bagian lainnya melalui perbedaan ukuran, warna, atau posisi.',
+      },
+      {
+        id: 5,
+        section: 'A',
+        type: 'single',
+        question: 'Susunan motif batik yang menampilkan pengulangan bentuk bunga dan sulur secara teratur dari satu sisi kain ke sisi lainnya menciptakan kesan gerak visual yang mengalir. Hal ini menunjukkan penerapan prinsip ….',
+        options: [
+          { key: 'A', text: 'irama (rhythm)' },
+          { key: 'B', text: 'keseimbangan simetris' },
+          { key: 'C', text: 'komposisi memusat' },
+          { key: 'D', text: 'kontras warna' },
+        ],
+        answer: ['A'],
+        explanation: 'Irama (rhythm) dalam seni rupa adalah pengulangan satu atau beberapa unsur secara teratur maupun bervariasi sehingga menimbulkan kesan gerak visual yang harmonis.',
+      },
+      {
+        id: 6,
+        section: 'A',
+        type: 'single',
+        question: 'Apabila warna primer kuning dicampurkan dengan warna primer biru dalam perbandingan seimbang akan menghasilkan warna hijau. Selanjutnya, jika warna hijau tersebut dicampurkan kembali dengan warna primer kuning, maka akan terbentuk warna tersier yaitu ….',
+        options: [
+          { key: 'A', text: 'biru-hijau (tosca)' },
+          { key: 'B', text: 'kuning-hijau (chartreuse)' },
+          { key: 'C', text: 'kuning-oranye' },
+          { key: 'D', text: 'merah-ungu' },
+        ],
+        answer: ['B'],
+        explanation: 'Warna tersier adalah hasil pencampuran satu warna primer dengan satu warna sekunder di sebelahnya. Kuning (primer) + Hijau (sekunder) menghasilkan warna tersier kuning-hijau.',
+      },
+      {
+        id: 7,
+        section: 'A',
+        type: 'single',
+        question: 'Teknik melukis menggunakan cat air dengan sapuan warna yang tipis sehingga menghasilkan kesan transparan dan tembus pandang disebut teknik ….',
+        options: [
+          { key: 'A', text: 'plakat' },
+          { key: 'B', text: 'dussel' },
+          { key: 'C', text: 'pointilis' },
+          { key: 'D', text: 'aquarel' },
+        ],
+        answer: ['D'],
+        explanation: 'Teknik aquarel menggunakan cat berbahan dasar air dengan sapuan tipis dan transparan. Sebaliknya, teknik plakat menggunakan sapuan cat tebal dan menutup.',
+      },
+      {
+        id: 8,
+        section: 'A',
+        type: 'single',
+        question: 'Sebuah perusahaan makanan ringan merancang desain kemasan kardus yang menarik, memuat informasi komposisi produk, logo merek, serta ilustrasi yang menggugah selera. Dalam seni reklame, jenis reklame yang menyatu langsung dengan pembungkus produk tersebut dinamakan ….',
+        options: [
+          { key: 'A', text: 'baliho' },
+          { key: 'B', text: 'spanduk' },
+          { key: 'C', text: 'embalase' },
+          { key: 'D', text: 'pamflet' },
+        ],
+        answer: ['C'],
+        explanation: 'Embalase adalah reklame visual yang terdapat langsung pada kemasan atau pembungkus suatu produk dagang.',
+      },
+      {
+        id: 9,
+        section: 'A',
+        type: 'single',
+        question: 'Berikut ini yang merupakan salah satu ciri khas musik tradisional Nusantara adalah ….',
+        options: [
+          { key: 'A', text: 'menggunakan sistem notasi balok yang sangat baku dan tertulis' },
+          { key: 'B', text: 'penciptanya diketahui secara jelas dan terdaftar hak ciptanya' },
+          { key: 'C', text: 'diwariskan secara turun-temurun melalui tradisi lisan dan bersifat anonim' },
+          { key: 'D', text: 'selalu menggunakan instrumen elektronik modern sebagai melodi utama' },
+        ],
+        answer: ['C'],
+        explanation: 'Musik tradisional diwariskan secara turun-temurun dari generasi ke generasi secara lisan (tanpa partitur baku), menggunakan instrumen dan bahasa daerah, serta penciptanya umumnya tidak diketahui (anonim).',
+      },
+      {
+        id: 10,
+        section: 'A',
+        type: 'single',
+        question: 'Perhatikan kelompok alat musik berikut: 1) Sasando, 2) Rebab, 3) Kecapi, 4) Siter. Berdasarkan sumber bunyinya, keempat alat musik tradisional tersebut termasuk dalam kategori ….',
+        options: [
+          { key: 'A', text: 'idiofon' },
+          { key: 'B', text: 'membranofon' },
+          { key: 'C', text: 'aerofon' },
+          { key: 'D', text: 'kordofon' },
+        ],
+        answer: ['D'],
+        explanation: 'Sasando, rebab, kecapi, dan siter adalah alat musik yang sumber bunyinya berasal dari getaran dawai atau senar (kordofon).',
+      },
+      {
+        id: 11,
+        section: 'A',
+        type: 'single',
+        question: 'Alat musik tiup tradisional khas masyarakat Minangkabau, Sumatra Barat, yang terbuat dari bambu tipis (talang) dan dimainkan dengan cara meniup bagian ujungnya secara miring adalah ….',
+        options: [
+          { key: 'A', text: 'saluang' },
+          { key: 'B', text: 'sasando' },
+          { key: 'C', text: 'tifa' },
+          { key: 'D', text: 'kolintang' },
+        ],
+        answer: ['A'],
+        explanation: 'Saluang adalah alat musik tiup tradisional dari bambu tipis (talang) khas Minangkabau, Sumatra Barat.',
+      },
+      {
+        id: 12,
+        section: 'A',
+        type: 'single',
+        question: 'Dalam teori musik, tanda kromatik kres (#) yang diletakkan di depan sebuah not berfungsi untuk ….',
+        options: [
+          { key: 'A', text: 'menurunkan nada sebesar ½ laras' },
+          { key: 'B', text: 'menaikkan nada sebesar ½ laras' },
+          { key: 'C', text: 'mengembalikan nada ke posisi natural semula' },
+          { key: 'D', text: 'memperpanjang nilai ketukan nada sebanyak ½ ketuk' },
+        ],
+        answer: ['B'],
+        explanation: 'Tanda kres (#) menaikkan nada setengah laras (½ nada), tanda mol (♭) menurunkan nada setengah laras, dan tanda pugar (♮) mengembalikan nada ke posisi semula.',
+      },
+      {
+        id: 13,
+        section: 'A',
+        type: 'single',
+        question: 'Tangga nada mayor yang memiliki tanda mula 2 mol (2♭) pada garis paranada memiliki nada dasar ….',
+        options: [
+          { key: 'A', text: 'F Mayor' },
+          { key: 'B', text: 'B♭ Mayor' },
+          { key: 'C', text: 'E♭ Mayor' },
+          { key: 'D', text: 'D Mayor' },
+        ],
+        answer: ['B'],
+        explanation: 'Urutan nada dasar mol diambil dari nada ke-4 tangga nada sebelumnya: 0♭ = C, 1♭ = F, 2♭ = B♭, 3♭ = E♭, 4♭ = A♭, 5♭ = D♭, 6♭ = G♭, 7♭ = C♭.',
+      },
+      {
+        id: 14,
+        section: 'A',
+        type: 'single',
+        question: 'Pada penulisan notasi balok di garis paranada, Kunci G (Treble Clef) berfungsi untuk menetapkan letak nada ….',
+        options: [
+          { key: 'A', text: 'G₁ pada garis kedua dari bawah' },
+          { key: 'B', text: 'F pada garis keempat dari bawah' },
+          { key: 'C', text: 'C₁ pada garis ketiga dari bawah' },
+          { key: 'D', text: 'A₁ pada spasi pertama dari bawah' },
+        ],
+        answer: ['A'],
+        explanation: 'Kunci G (kunci biola) berpusat pada garis kedua dari bawah yang menandakan letak nada G₁.',
+      },
+      {
+        id: 15,
+        section: 'A',
+        type: 'single',
+        question: 'Dalam tanda birama 4/4, terdapat rangkaian notasi dalam satu birama yang terdiri atas 1 buah not setengah, 1 buah not seperempat, dan 2 buah not seperdelapan. Jumlah seluruh ketukan pada rangkaian not tersebut adalah ….',
+        options: [
+          { key: 'A', text: '3 ketukan' },
+          { key: 'B', text: '3½ ketukan' },
+          { key: 'C', text: '4 ketukan' },
+          { key: 'D', text: '4½ ketukan' },
+        ],
+        answer: ['C'],
+        explanation: 'Dalam birama 4/4: 1 not setengah (2 ketukan) + 1 not seperempat (1 ketukan) + 2 not seperdelapan (2 × ½ = 1 ketukan) = 4 ketukan.',
+      },
+      {
+        id: 16,
+        section: 'A',
+        type: 'single',
+        question: 'Lagu kebangsaan Indonesia, "Indonesia Raya", diciptakan oleh Wage Rudolf Soepratman dan pertama kali diperdengarkan di depan umum pada peristiwa bersejarah ….',
+        options: [
+          { key: 'A', text: 'Proklamasi Kemerdekaan 17 Agustus 1945' },
+          { key: 'B', text: 'Kongres Pemuda I tahun 1926' },
+          { key: 'C', text: 'Kongres Pemuda II tanggal 28 Oktober 1928' },
+          { key: 'D', text: 'Sidang BPUPKI pertama tahun 1945' },
+        ],
+        answer: ['C'],
+        explanation: 'Lagu "Indonesia Raya" ciptaan W.R. Soepratman pertama kali diperdengarkan melalui gesekan biola pada penutupan Kongres Pemuda II tanggal 28 Oktober 1928 di Batavia (Jakarta).',
+      },
+      {
+        id: 17,
+        section: 'A',
+        type: 'single',
+        question: 'Jenis musik khas Indonesia yang lahir dari perpaduan budaya musik Portugis dengan instrumen khas seperti cak, cuk, cello, flute, dan biola serta memiliki irama yang mengalun lembut adalah ….',
+        options: [
+          { key: 'A', text: 'musik dangdut' },
+          { key: 'B', text: 'musik keroncong' },
+          { key: 'C', text: 'musik gambus' },
+          { key: 'D', text: 'musik talempong' },
+        ],
+        answer: ['B'],
+        explanation: 'Musik keroncong merupakan musik khas Indonesia yang berakar dari musik Portugis (fado) dengan ciri khas instrumen cak, cuk, cello, gitar, flute, dan biola.',
+      },
+      {
+        id: 18,
+        section: 'A',
+        type: 'single',
+        question: 'Dalam seni tari, kemampuan seorang penari dalam menghayati karakter, menjiwai peran, dan mengekspresikan emosi tarian melalui mimik wajah serta penjiwaan gerak disebut unsur ….',
+        options: [
+          { key: 'A', text: 'wiraga' },
+          { key: 'B', text: 'wirama' },
+          { key: 'C', text: 'wirasa' },
+          { key: 'D', text: 'wirupa' },
+        ],
+        answer: ['C'],
+        explanation: 'Tiga unsur utama seni tari adalah Wiraga (keterampilan gerak tubuh), Wirama (kesesuaian gerak dengan tempo/irama), dan Wirasa (penghayatan dan ekspresi jiwa penari).',
+      },
+      {
+        id: 19,
+        section: 'A',
+        type: 'single',
+        question: 'Tari tradisional memiliki keterikatan erat dengan daerah asalnya. Salah satu ciri utama tari tradisional adalah ….',
+        options: [
+          { key: 'A', text: 'gerak tari bebas mengikuti tren musik populer masa kini' },
+          { key: 'B', text: 'menggunakan tata busana dan rias yang mencerminkan identitas budaya daerah' },
+          { key: 'C', text: 'tidak memiliki aturan atau pola lantai yang mengikat penari' },
+          { key: 'D', text: 'hanya boleh dipentaskan di gedung pertunjukan modern berbayar' },
+        ],
+        answer: ['B'],
+        explanation: 'Tari tradisional memiliki aturan gerak warisan leluhur, diiringi musik daerah, serta mengenakan busana dan tata rias khas budaya setempat.',
+      },
+      {
+        id: 20,
+        section: 'A',
+        type: 'single',
+        question: 'Tari Bedhaya Ketawang dari Surakarta dan Tari Legong Keraton dari Bali memiliki gerakan yang sangat halus, aturan pakem yang ketat, serta nilai filosofis yang tinggi karena berkembang di lingkungan istana. Kedua tarian tersebut termasuk jenis ….',
+        options: [
+          { key: 'A', text: 'tari kreasi baru nontradisi' },
+          { key: 'B', text: 'tari rakyat (folklasik)' },
+          { key: 'C', text: 'tari tradisional klasik' },
+          { key: 'D', text: 'tari kontemporer' },
+        ],
+        answer: ['C'],
+        explanation: 'Tari tradisional klasik tumbuh di lingkungan keraton/istana dengan aturan gerak yang baku, halus, dan sarat makna filosofis.',
+      },
+      {
+        id: 21,
+        section: 'A',
+        type: 'single',
+        question: 'Tari Rejang dan Tari Pendet di Bali awalnya dipentaskan di pura sebagai bagian dari persembahan keagamaan kepada Tuhan Yang Maha Esa. Berdasarkan konteks tersebut, fungsi utama tarian ini adalah sebagai ….',
+        options: [
+          { key: 'A', text: 'sarana hiburan pergaulan' },
+          { key: 'B', text: 'sarana upacara ritual' },
+          { key: 'C', text: 'media pendidikan karakter' },
+          { key: 'D', text: 'pertunjukan komersial wisata' },
+        ],
+        answer: ['B'],
+        explanation: 'Tari Rejang dan Tari Pendet sakral merupakan tarian upacara keagamaan Hindu di Bali sebagai wujud persembahan dan penyambutan turunnya dewa.',
+      },
+      {
+        id: 22,
+        section: 'A',
+        type: 'single',
+        question: 'Pada pementasan Tari Saman dari Aceh, dinamika dan tempo gerak para penari diatur oleh nyanyian syair, tepukan dada, serta petikan jari yang dilakukan langsung oleh para penari di atas panggung. Jenis iringan tari semacam ini disebut ….',
+        options: [
+          { key: 'A', text: 'musik eksternal' },
+          { key: 'B', text: 'musik internal' },
+          { key: 'C', text: 'musik ilustratif rekaman' },
+          { key: 'D', text: 'musik ansambel campuran' },
+        ],
+        answer: ['B'],
+        explanation: 'Musik internal adalah iringan tari yang dihasilkan dari tubuh penari sendiri (tepuk tangan, hentakan kaki, nyanyian, seruan), seperti pada Tari Saman dan Tari Kecak.',
+      },
+      {
+        id: 23,
+        section: 'A',
+        type: 'single',
+        question: 'Salah satu fungsi penting tata rias wajah dalam pertunjukan seni tari adalah ….',
+        options: [
+          { key: 'A', text: 'menggantikan fungsi kostum dan properti utama penari' },
+          { key: 'B', text: 'mempertegas garis-garis wajah agar ekspresi penari terlihat jelas di bawah sorotan lampu panggung' },
+          { key: 'C', text: 'menutupi seluruh identitas tarian daerah agar terlihat modern' },
+          { key: 'D', text: 'mengatur tempo iringan musik agar selaras dengan langkah penari' },
+        ],
+        answer: ['B'],
+        explanation: 'Tata rias tari berfungsi membentuk karakter tokoh, mempertegas kontur wajah agar tidak terlihat pucat terkena cahaya lampu panggung, serta memperkuat ekspresi penari dari jarak jauh.',
+      },
+      {
+        id: 24,
+        section: 'A',
+        type: 'single',
+        question: 'Pertunjukan teater daerah seperti Randai dari Sumatra Barat, Lenong dari Betawi, dan Ketoprak dari Jawa Tengah memiliki karakteristik khas dibandingkan teater modern, yaitu ….',
+        options: [
+          { key: 'A', text: 'naskah dialog tertulis secara kaku dan tidak boleh diubah' },
+          { key: 'B', text: 'terdapat interaksi langsung yang akrab antara pemain dan penonton serta banyak improvisasi' },
+          { key: 'C', text: 'wajib menggunakan panggung proscenium tertutup dengan efek digital' },
+          { key: 'D', text: 'tidak menggunakan iringan musik tradisional daerah setempat' },
+        ],
+        answer: ['B'],
+        explanation: 'Teater tradisional umumnya tidak terikat naskah dialog tertulis secara kaku, mengandalkan improvisasi pemain, dan berinteraksi hangat dengan penonton.',
+      },
+      {
+        id: 25,
+        section: 'A',
+        type: 'single',
+        question: 'Dalam struktur penokohan teater, tokoh yang berperan sebagai penengah, pelerai konflik, atau pemberi nasihat bijak di antara tokoh protagonis dan antagonis disebut tokoh ….',
+        options: [
+          { key: 'A', text: 'protagonis' },
+          { key: 'B', text: 'antagonis' },
+          { key: 'C', text: 'tritagonis' },
+          { key: 'D', text: 'figuran' },
+        ],
+        answer: ['C'],
+        explanation: 'Protagonis adalah tokoh utama penggerak cerita, antagonis adalah tokoh penentang pemicu konflik, dan tritagonis adalah tokoh penengah/pelerai konflik.',
+      },
+      {
+        id: 26,
+        section: 'A',
+        type: 'single',
+        question: 'Dalam naskah drama, tokoh Pak Harun digambarkan sebagai seorang mantan guru sekolah dasar berusia 62 tahun yang hidup sederhana di pinggiran kota, berpendidikan tinggi, dan sangat dihormati warga kampungnya. Uraian latar belakang kehidupan sosial Pak Harun tersebut termasuk dalam ….',
+        options: [
+          { key: 'A', text: 'dimensi fisiologis' },
+          { key: 'B', text: 'dimensi sosiologis' },
+          { key: 'C', text: 'dimensi psikologis' },
+          { key: 'D', text: 'dimensi estetis' },
+        ],
+        answer: ['B'],
+        explanation: 'Dimensi sosiologis meliputi latar belakang sosial tokoh dalam masyarakat, seperti pekerjaan, status ekonomi, tingkat pendidikan, dan lingkungan pergaulan.',
+      },
+      {
+        id: 27,
+        section: 'A',
+        type: 'single',
+        question: 'Seorang aktor mendalami karakter tokoh yang memiliki sifat mudah curiga, pemarah, dan menyimpan trauma masa lalu akibat kehilangan keluarganya. Aspek penokohan yang sedang dianalisis oleh aktor tersebut adalah ….',
+        options: [
+          { key: 'A', text: 'dimensi fisiologis' },
+          { key: 'B', text: 'dimensi sosiologis' },
+          { key: 'C', text: 'dimensi psikologis' },
+          { key: 'D', text: 'dimensi artistik' },
+        ],
+        answer: ['C'],
+        explanation: 'Dimensi psikologis mencakup kondisi kejiwaan, watak/temperamen, pola pikir, cita-cita, serta trauma batin tokoh.',
+      },
+      {
+        id: 28,
+        section: 'A',
+        type: 'single',
+        question: 'Jenis panggung pertunjukan teater yang bagian depannya menjorok ke area penonton sehingga penonton dapat menyaksikan pertunjukan dari tiga sisi (depan, samping kiri, dan samping kanan) disebut ….',
+        options: [
+          { key: 'A', text: 'panggung proscenium' },
+          { key: 'B', text: 'panggung arena' },
+          { key: 'C', text: 'panggung thrust' },
+          { key: 'D', text: 'panggung portable' },
+        ],
+        answer: ['C'],
+        explanation: 'Panggung thrust menjorok ke area penonton sehingga dapat disaksikan dari tiga sisi (depan, kiri, kanan). Sementara proscenium hanya dari satu sisi (depan), dan arena dari segala arah.',
+      },
+      {
+        id: 29,
+        section: 'A',
+        type: 'single',
+        question: 'Dalam sebuah pementasan teater, sutradara menggunakan sorotan lampu berwarna merah menyala diiringi suara gemuruh petir untuk menggambarkan suasana kemarahan dan malapetaka yang sedang menimpa tokoh utama. Penggunaan cahaya dan suara tersebut merupakan bagian dari ….',
+        options: [
+          { key: 'A', text: 'bloking aktor' },
+          { key: 'B', text: 'simbol dalam teater' },
+          { key: 'C', text: 'dimensi fisiologis tokoh' },
+          { key: 'D', text: 'dialog monolog' },
+        ],
+        answer: ['B'],
+        explanation: 'Tata cahaya (simbol visual) dan efek suara (simbol auditif) digunakan untuk melambangkan suasana batin atau situasi dramatik secara simbolis di atas panggung.',
+      },
+      {
+        id: 30,
+        section: 'A',
+        type: 'single',
+        question: 'Latihan olah tubuh bagi seorang pemain teater sangat penting dilakukan sebelum pementasan agar aktor mampu mengendalikan ….',
+        options: [
+          { key: 'A', text: 'kelenturan gerak, stamina, keseimbangan, serta kejelasan gestur dan bloking di panggung' },
+          { key: 'B', text: 'penulisan ulang naskah drama secara keseluruhan saat pertunjukan berlangsung' },
+          { key: 'C', text: 'pengaturan tata cahaya dan pemasangan dekorasi latar belakang panggung' },
+          { key: 'D', text: 'pembuatan desain poster promosi dan penjualan tiket pertunjukan' },
+        ],
+        answer: ['A'],
+        explanation: 'Keterampilan fisik aktor (olah tubuh) bertujuan melatih kelenturan, stamina, keseimbangan, penguasaan gestur, mimik, dan perpindahan posisi (bloking) di panggung.',
+      },
+
+      // ================= BAGIAN B: MULTIPLE RESPONSE (31 - 40) =================
+      {
+        id: 31,
+        section: 'B',
+        type: 'multi',
+        question: 'Manakah pernyataan yang tepat mengenai unsur dan prinsip seni rupa berikut ini?',
+        options: [
+          { key: 'A', text: 'Gelap terang dalam karya dua dimensi berfungsi menciptakan kesan volume dan kedalaman ruang semu.' },
+          { key: 'B', text: 'Keseimbangan asimetris terjadi apabila objek di sisi kiri dan kanan memiliki bentuk serta ukuran yang persis sama.' },
+          { key: 'C', text: 'Kesatuan (unity) adalah prinsip yang memadukan seluruh unsur seni rupa agar saling mendukung dan tidak terkesan terpisah.' },
+          { key: 'D', text: 'Warna primer terdiri atas merah, kuning, dan hijau yang tidak dapat dihasilkan dari campuran warna lain.' },
+          { key: 'E', text: 'Proporsi berkaitan dengan perbandingan ukuran yang wajar antarbagian dalam suatu objek gambar.' },
+        ],
+        answer: ['A', 'C', 'E'],
+        explanation: 'A benar (gelap terang menciptakan ilusi volume dan ruang); B salah (persis sama adalah keseimbangan simetris); C benar; D salah (warna primer adalah merah, kuning, dan biru); E benar.',
+      },
+      {
+        id: 32,
+        section: 'B',
+        type: 'multi',
+        question: 'Manakah pasangan teknik berkarya seni rupa dan bahan/media yang sesuai penerapannya?',
+        options: [
+          { key: 'A', text: 'Teknik butsir — membentuk bahan lunak seperti tanah liat dan plastisin.' },
+          { key: 'B', text: 'Teknik pahat — mengurangi bahan keras seperti kayu, batu, dan marmer.' },
+          { key: 'C', text: 'Teknik arsir — menyemprotkan cat cair menggunakan alat airbrush.' },
+          { key: 'D', text: 'Teknik pointilis — menyusun titik-titik warna untuk membentuk objek gambar.' },
+          { key: 'E', text: 'Teknik cor — menganyam bilah bambu atau rotan menjadi bentuk tiga dimensi.' },
+        ],
+        answer: ['A', 'B', 'D'],
+        explanation: 'A, B, dan D tepat. C salah (menyemprot cat cair adalah teknik airbrush/semprot). E salah (teknik cor menuang bahan cair ke cetakan, bukan menganyam).',
+      },
+      {
+        id: 33,
+        section: 'B',
+        type: 'multi',
+        question: 'Pernyataan manakah yang benar mengenai seni reklame?',
+        options: [
+          { key: 'A', text: 'Reklame bertujuan menginformasikan, mengajak, atau menawarkan produk dan pesan kepada khalayak luas.' },
+          { key: 'B', text: 'Spanduk dan baliho termasuk jenis reklame visual yang dipasang di tempat umum yang strategis.' },
+          { key: 'C', text: 'Reklame harus menggunakan kalimat yang panjang, bertele-tele, dan huruf berukuran sangat kecil agar memuat banyak informasi.' },
+          { key: 'D', text: 'Poster layanan masyarakat tentang bahaya merokok termasuk contoh reklame nonkomersial.' },
+          { key: 'E', text: 'Reklame hanya boleh dibuat dalam bentuk audio melalui siaran radio tanpa unsur visual.' },
+        ],
+        answer: ['A', 'B', 'D'],
+        explanation: 'A, B, D benar. C salah (kalimat reklame harus singkat, jelas, dan mudah dibaca); E salah (reklame bisa berupa audio, visual, maupun audiovisual).',
+      },
+      {
+        id: 34,
+        section: 'B',
+        type: 'multi',
+        question: 'Pilihlah instrumen musik tiup (aerofon) tradisional yang berasal dari Pulau Sumatra beserta daerah asalnya yang tepat!',
+        options: [
+          { key: 'A', text: 'Saluang — Sumatra Barat' },
+          { key: 'B', text: 'Sarune Kalee — Aceh' },
+          { key: 'C', text: 'Sordam — Sumatra Utara' },
+          { key: 'D', text: 'Sasando — Nusa Tenggara Timur' },
+          { key: 'E', text: 'Bansi — Sumatra Barat' },
+        ],
+        answer: ['A', 'B', 'C', 'E'],
+        explanation: 'Saluang (Sumatra Barat), Sarune Kalee (Aceh), Sordam (Sumatra Utara), dan Bansi (Sumatra Barat) adalah instrumen tiup asal Sumatra. Sasando adalah alat musik petik dari NTT.',
+      },
+      {
+        id: 35,
+        section: 'B',
+        type: 'multi',
+        question: 'Manakah pernyataan yang benar mengenai tangga nada kromatik dan nilai ketukan not balok pada birama 4/4?',
+        options: [
+          { key: 'A', text: 'Tangga nada dengan tanda mula 1 kres (1#) adalah tangga nada G Mayor.' },
+          { key: 'B', text: 'Tangga nada dengan tanda mula 1 mol (1♭) adalah tangga nada F Mayor.' },
+          { key: 'C', text: 'Satu buah not penuh memiliki nilai ketukan yang sama dengan empat buah not seperempat.' },
+          { key: 'D', text: 'Satu buah not seperdelapan bernilai 2 ketukan penuh dalam birama 4/4.' },
+          { key: 'E', text: 'Kunci C (Alto Clef) menetapkan letak nada C₁ pada garis kedua dari bawah.' },
+        ],
+        answer: ['A', 'B', 'C'],
+        explanation: 'A, B, C benar. D salah (not seperdelapan bernilai ½ ketukan). E salah (Kunci C Alto menetapkan nada C₁ pada garis ketiga/tengah).',
+      },
+      {
+        id: 36,
+        section: 'B',
+        type: 'multi',
+        question: 'Bandingkan karakteristik musik tradisional dan fungsi musik modern. Pernyataan manakah yang tepat?',
+        options: [
+          { key: 'A', text: 'Musik tradisional menggunakan syair dan bahasa daerah setempat yang sarat nilai budaya.' },
+          { key: 'B', text: 'Musik modern berfungsi sebagai sarana industri kreatif, hiburan, dan ilustrasi film/iklan.' },
+          { key: 'C', text: 'Musik tradisional selalu diciptakan untuk tujuan komersial dan penjualan rekaman digital modern.' },
+          { key: 'D', text: 'Musik modern dapat menjadi media penyampaian kritik sosial dan ekspresi kebebasan berkarya.' },
+          { key: 'E', text: 'Alat musik tradisional dimainkan dengan sistem tangga nada elektronik yang seragam di seluruh dunia.' },
+        ],
+        answer: ['A', 'B', 'D'],
+        explanation: 'A, B, D benar. C salah (musik tradisional lahir untuk ritual adat/hiburan rakyat, bukan industri digital); E salah (musik tradisional menggunakan tangga nada lokal yang beragam seperti pelog dan slendro).',
+      },
+      {
+        id: 37,
+        section: 'B',
+        type: 'multi',
+        question: 'Manakah ciri-ciri yang melekat pada Tari Tradisional Klasik di Indonesia?',
+        options: [
+          { key: 'A', text: 'Tumbuh dan berkembang di lingkungan keraton atau istana kaum bangsawan.' },
+          { key: 'B', text: 'Memiliki aturan gerak yang sangat baku, halus, anggun, dan penuh wibawa.' },
+          { key: 'C', text: 'Gerakannya bersifat spontan, bebas, dan tidak memiliki aturan pola lantai tertentu.' },
+          { key: 'D', text: 'Sarat dengan nilai filosofis dan makna simbolis yang mendalam.' },
+          { key: 'E', text: 'Contohnya adalah Tari Jaipong dan Tari Tayub sebagai tari pergaulan rakyat.' },
+        ],
+        answer: ['A', 'B', 'D'],
+        explanation: 'A, B, D adalah ciri tari klasik keraton. C dan E adalah ciri tari rakyat/pergaulan.',
+      },
+      {
+        id: 38,
+        section: 'B',
+        type: 'multi',
+        question: 'Manakah pernyataan yang benar mengenai iringan musik tari dan fungsi tata rias dalam pertunjukan tari?',
+        options: [
+          { key: 'A', text: 'Tepukan tangan dan hentakan kaki penari pada Tari Kecak merupakan contoh musik iringan internal.' },
+          { key: 'B', text: 'Ansambel gamelan yang mengiringi Tari Serimpi termasuk kategori musik iringan eksternal.' },
+          { key: 'C', text: 'Tata rias tari berfungsi mengubah karakter wajah penari agar sesuai dengan tokoh yang dibawakan.' },
+          { key: 'D', text: 'Musik iringan tari hanya berfungsi sebagai hiasan suara tanpa memengaruhi tempo gerak penari.' },
+          { key: 'E', text: 'Tata rias panggung dibuat tipis dan pucat agar wajah penari menyatu dengan warna latar panggung.' },
+        ],
+        answer: ['A', 'B', 'C'],
+        explanation: 'A, B, C benar. D salah (iringan mengatur tempo, ritme, dan dinamika gerak); E salah (tata rias panggung dibuat tegas agar ekspresi tampak jelas di bawah sorotan lampu).',
+      },
+      {
+        id: 39,
+        section: 'B',
+        type: 'multi',
+        question: 'Perhatikan ilustrasi tokoh: "Raka adalah seorang pemuda berusia 24 tahun bertubuh tinggi tegap dengan bekas luka di pelipis kanannya. Ia bekerja sebagai buruh pelabuhan dengan penghasilan pas-pasan dan hanya menamatkan pendidikan hingga sekolah dasar. Meski tampak keras di luar, Raka sebenarnya berhati lembut, penyayang adik-adiknya, dan sangat gigih memperjuangkan keadilan." Berdasarkan ilustrasi tersebut, manakah pengelompokan dimensi tokoh yang tepat?',
+        options: [
+          { key: 'A', text: 'Bertubuh tinggi tegap dan memiliki bekas luka di pelipis kanan termasuk dimensi fisiologis.' },
+          { key: 'B', text: 'Bekerja sebagai buruh pelabuhan dan berpendidikan sekolah dasar termasuk dimensi sosiologis.' },
+          { key: 'C', text: 'Berhati lembut, penyayang, dan gigih memperjuangkan keadilan termasuk dimensi psikologis.' },
+          { key: 'D', text: 'Usia 24 tahun dan berjenis kelamin laki-laki termasuk dimensi psikologis.' },
+          { key: 'E', text: 'Penghasilan pas-pasan sebagai buruh pelabuhan termasuk dimensi fisiologis.' },
+        ],
+        answer: ['A', 'B', 'C'],
+        explanation: 'A (ciri fisik = fisiologis), B (pekerjaan & pendidikan = sosiologis), C (watak & sikap batin = psikologis). D salah (usia/jenis kelamin adalah fisiologis); E salah (penghasilan/pekerjaan adalah sosiologis).',
+      },
+      {
+        id: 40,
+        section: 'B',
+        type: 'multi',
+        question: 'Manakah pernyataan yang tepat mengenai panggung teater, simbol teater, dan keterampilan fisik pemain teater?',
+        options: [
+          { key: 'A', text: 'Panggung arena memungkinkan penonton menyaksikan pertunjukan dari segala arah tanpa sekat bingkai.' },
+          { key: 'B', text: 'Bloking adalah teknik pengaturan posisi dan perpindahan tempat aktor di atas panggung agar komposisi tetap seimbang.' },
+          { key: 'C', text: 'Simbol auditif dalam teater diwujudkan melalui tata warna kostum dan dekorasi latar belakang panggung.' },
+          { key: 'D', text: 'Gestur dan mimik wajah merupakan bagian dari keterampilan fisik aktor untuk menyampaikan makna tanpa harus selalu bergantung pada kata-kata.' },
+          { key: 'E', text: 'Panggung proscenium menempatkan penonton mengelilingi panggung dari empat sisi secara melingkar.' },
+        ],
+        answer: ['A', 'B', 'D'],
+        explanation: 'A, B, D benar. C salah (kostum/dekorasi adalah simbol visual, bukan auditif); E salah (panggung proscenium hanya ditonton dari satu arah depan melalui bingkai panggung).',
+      },
+
+      // ================= BAGIAN C: BENAR - SALAH (41 - 50) =================
+      {
+        id: 41,
+        section: 'C',
+        type: 'tf',
+        question: 'Warna netral seperti hitam, putih, dan abu-abu merupakan hasil pencampuran ketiga warna primer (merah, kuning, dan biru) dalam perbandingan yang sama.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Salah'],
+        explanation: 'Hitam, putih, dan abu-abu adalah warna netral di luar spektrum warna primer/sekunder/tersier. Pencampuran tiga warna primer dalam perbandingan sama menghasilkan warna cokelat gelap/keruh (tertiary brown).',
+      },
+      {
+        id: 42,
+        section: 'C',
+        type: 'tf',
+        question: 'Teknik plakat dalam melukis menggunakan sapuan cat yang tipis dan transparan sehingga warna kertas masih terlihat, sedangkan teknik aquarel menggunakan sapuan cat yang tebal dan menutup.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Salah'],
+        explanation: 'Pernyataan tersebut terbalik. Teknik aquarel menggunakan sapuan cat air yang tipis dan transparan, sedangkan teknik plakat menggunakan sapuan cat yang tebal dan menutup.',
+      },
+      {
+        id: 43,
+        section: 'C',
+        type: 'tf',
+        question: 'Embalase merupakan salah satu bentuk seni reklame yang berfungsi sekaligus sebagai pembungkus atau kemasan produk untuk melindungi isi sekaligus menarik minat konsumen.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Benar'],
+        explanation: 'Embalase adalah jenis reklame yang ditempatkan langsung pada kemasan produk sehingga berfungsi ganda sebagai pelindung barang sekaligus media promosi visual.',
+      },
+      {
+        id: 44,
+        section: 'C',
+        type: 'tf',
+        question: 'Instrumen musik Saluang dari Sumatra Barat dan Sarune Kalee dari Aceh termasuk kelompok alat musik aerofon karena sumber bunyinya berasal dari getaran kolom udara yang ditiup.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Benar'],
+        explanation: 'Saluang (Minangkabau) dan Sarune Kalee (Aceh) dimainkan dengan cara ditiup sehingga bunyinya dihasilkan oleh getaran udara (aerofon).',
+      },
+      {
+        id: 45,
+        section: 'C',
+        type: 'tf',
+        question: 'Pada garis paranada, Kunci F menetapkan letak nada G₁ pada garis kedua dari bawah, sedangkan Kunci G menetapkan letak nada F pada garis keempat dari bawah.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Salah'],
+        explanation: 'Pernyataan tersebut terbalik. Kunci G menetapkan nada G₁ pada garis kedua dari bawah, sedangkan Kunci F menetapkan nada F pada garis keempat dari bawah.',
+      },
+      {
+        id: 46,
+        section: 'C',
+        type: 'tf',
+        question: 'Dalam birama 4/4, gabungan satu buah not setengah dan dua buah not seperempat memiliki jumlah ketukan yang sama dengan satu buah not penuh, yaitu 4 ketukan.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Benar'],
+        explanation: 'Dalam birama 4/4, nilai 1 not setengah (2 ketukan) + 2 not seperempat (2 × 1 = 2 ketukan) = 4 ketukan, yang setara dengan nilai 1 not penuh.',
+      },
+      {
+        id: 47,
+        section: 'C',
+        type: 'tf',
+        question: 'Tari Tradisional Klasik lahir dan berkembang di lingkungan masyarakat pedesaan dengan aturan gerak yang bebas, spontan, dan tidak terikat pakem istana.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Salah'],
+        explanation: 'Ciri tersebut adalah ciri tari rakyat. Tari Tradisional Klasik lahir dan berkembang di lingkungan keraton/istana dengan aturan gerak yang baku, halus, dan terikat pakem istana.',
+      },
+      {
+        id: 48,
+        section: 'C',
+        type: 'tf',
+        question: 'Hentakan kaki, tepuk tangan, dan nyanyian syair yang dilakukan langsung oleh para penari Tari Saman termasuk kategori musik iringan internal.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Benar'],
+        explanation: 'Musik internal adalah bunyi-bunyian pengiring tarian yang dihasilkan langsung oleh anggota tubuh penari itu sendiri (tepuk tangan, tepuk dada, hentakan kaki, nyanyian).',
+      },
+      {
+        id: 49,
+        section: 'C',
+        type: 'tf',
+        question: 'Panggung arena memiliki pembatas bingkai (proscenium arch) sehingga penonton hanya dapat menyaksikan pertunjukan dari satu arah depan saja.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Salah'],
+        explanation: 'Panggung yang dibatasi bingkai dan hanya ditonton dari satu arah depan adalah panggung proscenium. Panggung arena adalah panggung terbuka tanpa bingkai yang dikelilingi penonton dari segala arah.',
+      },
+      {
+        id: 50,
+        section: 'C',
+        type: 'tf',
+        question: 'Tingkat pendidikan, jenis pekerjaan, status ekonomi, dan lingkungan pergaulan seorang tokoh dalam naskah drama termasuk ke dalam dimensi sosiologis tokoh.',
+        options: [
+          { key: 'Benar', text: 'Benar' },
+          { key: 'Salah', text: 'Salah' },
+        ],
+        answer: ['Benar'],
+        explanation: 'Dimensi sosiologis tokoh mencakup seluruh aspek kehidupan sosial kemasyarakatan tokoh, meliputi status ekonomi, pekerjaan, pendidikan, agama, suku, dan pergaulan.',
+      },
+    ];
+
+    // State Aplikasi
+    let state = {
+      mode: 'practice', // 'practice' | 'exam'
+      filter: 'all', // 'all' | 'A' | 'B' | 'C'
+      userAnswers: {}, // { [id]: ['A'] }
+      checkedMap: {}, // { [id]: true } untuk status sudah dikoreksi di mode latihan
+      examSubmitted: false,
+    };
+
+    // Helper: Cek apakah jawaban suatu soal tepat 100%
+    function isQuestionCorrect(q) {
+      const userSel = state.userAnswers[q.id] || [];
+      if (userSel.length !== q.answer.length) return false;
+      const sortedUser = [...userSel].sort();
+      const sortedAns = [...q.answer].sort();
+      return sortedUser.every((val, idx) => val === sortedAns[idx]);
+    }
+
+    // Helper: Cek apakah soal dianggap sudah terisi/dijawab
+    function isQuestionAnswered(q) {
+      const userSel = state.userAnswers[q.id] || [];
+      return userSel.length > 0;
+    }
+
+    // Helper: Apakah feedback / pembahasan soal tertentu harus ditampilkan sekarang
+    function shouldShowFeedback(q) {
+      if (state.mode === 'exam') {
+        return state.examSubmitted;
+      }
+      // Mode latihan:
+      return Boolean(state.checkedMap[q.id]);
+    }
+
+    // Toast notification ringan
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    // Ganti Mode (Latihan vs Ujian)
+    function switchMode(newMode) {
+      if (state.mode === newMode) return;
+
+      const hasProgress = Object.keys(state.userAnswers).length > 0;
+      if (hasProgress) {
+        openModal(
+          newMode === 'exam' ? 'Pindah ke Mode Ujian?' : 'Pindah ke Mode Latihan?',
+          'Mengganti mode pengerjaan akan mengatur ulang jawaban yang sudah dipilih agar evaluasi berjalan adil. Lanjutkan?',
+          () => {
+            applyModeChange(newMode);
+          }
+        );
+      } else {
+        applyModeChange(newMode);
+      }
+    }
+
+    function applyModeChange(newMode) {
+      state.mode = newMode;
+      state.userAnswers = {};
+      state.checkedMap = {};
+      state.examSubmitted = false;
+
+      // Update UI tombol mode
+      const btnPractice = document.getElementById('btnModePractice');
+      const btnExam = document.getElementById('btnModeExam');
+      const bannerText = document.getElementById('modeBannerText');
+
+      if (newMode === 'practice') {
+        btnPractice.className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-indigo-700 shadow-sm';
+        btnExam.className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+        bannerText.innerHTML = '<strong>Mode Latihan Aktif:</strong> Klik langsung jawaban pada soal Pilihan Ganda atau Benar–Salah untuk segera mengetahui hasil dan pembahasannya. Untuk <em>Multiple Response</em> (Nomor 31–40), centang semua pernyataan yang tepat lalu tekan <strong>Cek Jawaban</strong>.';
+      } else {
+        btnExam.className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-indigo-700 shadow-sm';
+        btnPractice.className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+        bannerText.innerHTML = '<strong>Mode Ujian Aktif:</strong> Kerjakan seluruh 50 soal terlebih dahulu tanpa bocoran pembahasan. Setelah selesai, tekan <strong>Kumpulkan & Lihat Hasil</strong> untuk melihat nilai akhir (skala 100) serta pembahasan lengkap.';
+      }
+
+      document.getElementById('examSummaryCard').classList.add('hidden');
+      renderAll();
+      showToast(newMode === 'practice' ? 'Beralih ke Mode Latihan (Langsung Cek)' : 'Beralih ke Mode Ujian');
+    }
+
+    // Set Filter Bagian Soal
+    function setFilter(filterKey) {
+      state.filter = filterKey;
+      document.querySelectorAll('.filter-tab').forEach((btn) => {
+        const isActive = btn.dataset.filter === filterKey;
+        btn.className = isActive
+          ? 'filter-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm'
+          : 'filter-tab shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+      });
+      renderQuestions();
+    }
+
+    // Pilih Jawaban (Single Choice / Benar-Salah)
+    function handleSingleSelect(questionId, optionKey) {
+      const q = QUESTIONS.find((item) => item.id === questionId);
+      if (!q) return;
+
+      // Jika di mode ujian dan sudah dikumpulkan, kunci jawaban
+      if (state.mode === 'exam' && state.examSubmitted) return;
+
+      // Di mode latihan, jika sudah dicek, tetap izinkan klik ulang atau biarkan terkunci agar jelas
+      // Agar user bisa belajar nyaman, di mode latihan sekali klik langsung terkunci & muncul pembahasan
+      if (state.mode === 'practice' && state.checkedMap[questionId]) return;
+
+      state.userAnswers[questionId] = [optionKey];
+
+      if (state.mode === 'practice') {
+        state.checkedMap[questionId] = true;
+      }
+
+      updateSingleCard(questionId);
+      updateHeaderAndNavigator();
+    }
+
+    // Toggle Checkbox (Multiple Response)
+    function handleMultiToggle(questionId, optionKey) {
+      const q = QUESTIONS.find((item) => item.id === questionId);
+      if (!q) return;
+
+      if (state.mode === 'exam' && state.examSubmitted) return;
+      if (state.mode === 'practice' && state.checkedMap[questionId]) return;
+
+      const current = state.userAnswers[questionId] || [];
+      if (current.includes(optionKey)) {
+        state.userAnswers[questionId] = current.filter((k) => k !== optionKey);
+      } else {
+        state.userAnswers[questionId] = [...current, optionKey];
+      }
+
+      updateSingleCard(questionId);
+      updateHeaderAndNavigator();
+    }
+
+    // Cek Jawaban untuk Soal Multiple Response di Mode Latihan
+    function checkMultiAnswer(questionId) {
+      const selected = state.userAnswers[questionId] || [];
+      if (selected.length === 0) {
+        showToast('Pilih minimal satu pernyataan terlebih dahulu!');
+        return;
+      }
+      state.checkedMap[questionId] = true;
+      updateSingleCard(questionId);
+      updateHeaderAndNavigator();
+    }
+
+    // Kumpulkan Ujian (Mode Ujian)
+    function submitExam() {
+      const answeredCount = QUESTIONS.filter(isQuestionAnswered).length;
+      const unanswered = QUESTIONS.length - answeredCount;
+
+      const message =
+        unanswered > 0
+          ? `Kamu baru menjawab ${answeredCount} dari 50 soal (masih ada ${unanswered} soal belum diisi). Yakin ingin mengumpulkan ujian sekarang?`
+          : 'Semua 50 soal sudah terjawab! Yakin ingin mengumpulkan ujian dan melihat nilai akhir sekarang?';
+
+      openModal('Kumpulkan Hasil Ujian?', message, () => {
+        state.examSubmitted = true;
+        calculateAndShowExamSummary();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // Hitung & Tampilkan Rekap Nilai Ujian
+    function calculateAndShowExamSummary() {
+      let totalCorrect = 0;
+      let secACorrect = 0;
+      let secBCorrect = 0;
+      let secCCorrect = 0;
+
+      QUESTIONS.forEach((q) => {
+        if (isQuestionCorrect(q)) {
+          totalCorrect++;
+          if (q.section === 'A') secACorrect++;
+          if (q.section === 'B') secBCorrect++;
+          if (q.section === 'C') secCCorrect++;
+        }
+      });
+
+      const finalGrade = totalCorrect * 2; // 50 soal x 2 = 100
+      document.getElementById('finalGrade').textContent = finalGrade;
+      document.getElementById('finalCorrectCount').textContent = `${totalCorrect} / 50`;
+      document.getElementById('finalWrongCount').textContent = `${50 - totalCorrect} / 50`;
+
+      document.getElementById('secAScore').textContent = `${secACorrect} / 30`;
+      document.getElementById('secAPercent').textContent = `${Math.round((secACorrect / 30) * 100)}%`;
+
+      document.getElementById('secBScore').textContent = `${secBCorrect} / 10`;
+      document.getElementById('secBPercent').textContent = `${Math.round((secBCorrect / 10) * 100)}%`;
+
+      document.getElementById('secCScore').textContent = `${secCCorrect} / 10`;
+      document.getElementById('secCPercent').textContent = `${Math.round((secCCorrect / 10) * 100)}%`;
+
+      document.getElementById('examSummaryCard').classList.remove('hidden');
+    }
+
+    // Reset Kuis
+    function openResetModal() {
+      openModal(
+        'Reset Seluruh Jawaban?',
+        'Semua jawaban dan skor saat ini akan dihapus sehingga kamu bisa memulai kuis dari awal lagi.',
+        () => {
+          state.userAnswers = {};
+          state.checkedMap = {};
+          state.examSubmitted = false;
+          document.getElementById('examSummaryCard').classList.add('hidden');
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('Kuis berhasil di-reset ke awal');
+        }
+      );
+    }
+
+    // Modal Helper
+    let pendingModalAction = null;
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      pendingModalAction = onConfirm;
+      const modal = document.getElementById('customModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('customModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingModalAction = null;
+    }
+
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      if (typeof pendingModalAction === 'function') {
+        pendingModalAction();
+      }
+      closeModal();
+    });
+
+    // Lompat ke Nomor Soal Tertentu
+    function jumpToQuestion(id) {
+      const q = QUESTIONS.find((item) => item.id === id);
+      if (!q) return;
+
+      // Jika nomor soal sedang tersembunyi karena filter bagian, otomatis buka filter "Semua Soal"
+      if (state.filter !== 'all' && state.filter !== q.section) {
+        setFilter('all');
+      }
+
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`question-card-${id}`);
+        if (el) {
+          const yOffset = -135;
+          const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+          el.classList.add('ring-2', 'ring-indigo-400');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-400'), 1100);
+        }
+      });
+    }
+
+    // Generate HTML untuk satu kartu soal
+    function buildQuestionCardHTML(q) {
+      const userSel = state.userAnswers[q.id] || [];
+      const showFeedback = shouldShowFeedback(q);
+      const isCorrect = isQuestionCorrect(q);
+      const isAnswered = isQuestionAnswered(q);
+
+      // Badge tipe soal
+      let typeBadge = '';
+      if (q.section === 'A') {
+        typeBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">Bagian A • Pilihan Ganda</span>';
+      } else if (q.section === 'B') {
+        typeBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Bagian B • Multiple Response (Pilih > 1)</span>';
+      } else {
+        typeBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">Bagian C • Benar – Salah</span>';
+      }
+
+      // Status badge saat feedback aktif
+      let statusBadge = '';
+      if (showFeedback) {
+        if (!isAnswered) {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-300">Tidak Dijawab</span>';
+        } else if (isCorrect) {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">✓ Benar</span>';
+        } else {
+          statusBadge = '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200">✕ Kurang Tepat</span>';
+        }
+      }
+
+      // Border card dinamis
+      let cardBorderClass = 'border-slate-200';
+      if (showFeedback) {
+        cardBorderClass = isCorrect ? 'border-emerald-300 shadow-emerald-50' : 'border-rose-300 shadow-rose-50';
+      } else if (isAnswered) {
+        cardBorderClass = 'border-indigo-200';
+      }
+
+      // Render Opsi Jawaban
+      const optionsHTML = q.options
+        .map((opt) => {
+          const isSelected = userSel.includes(opt.key);
+          const isKeyCorrect = q.answer.includes(opt.key);
+
+          let optClass = 'border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700';
+          let keyBadgeClass = 'bg-slate-100 text-slate-700 border-slate-200';
+          let rightIcon = '';
+
+          if (!showFeedback) {
+            if (isSelected) {
+              optClass = 'border-indigo-600 bg-indigo-50/70 text-indigo-950 ring-1 ring-indigo-600';
+              keyBadgeClass = 'bg-indigo-600 text-white border-indigo-600';
+            }
+          } else {
+            // Mode review / feedback aktif
+            if (isKeyCorrect && isSelected) {
+              optClass = 'border-emerald-500 bg-emerald-50/90 text-emerald-950 font-medium';
+              keyBadgeClass = 'bg-emerald-600 text-white border-emerald-600';
+              rightIcon = '<span class="text-xs font-bold text-emerald-700 shrink-0">✓ Benar</span>';
+            } else if (isKeyCorrect && !isSelected) {
+              optClass = 'border-emerald-400 bg-emerald-50/50 text-emerald-900 border-dashed';
+              keyBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+              rightIcon = '<span class="text-xs font-semibold text-emerald-700 shrink-0">Kunci Jawaban</span>';
+            } else if (!isKeyCorrect && isSelected) {
+              optClass = 'border-rose-500 bg-rose-50/90 text-rose-950';
+              keyBadgeClass = 'bg-rose-600 text-white border-rose-600';
+              rightIcon = '<span class="text-xs font-bold text-rose-700 shrink-0">✕ Pilihanmu</span>';
+            } else {
+              optClass = 'border-slate-200 bg-slate-50/50 text-slate-400 opacity-75';
+            }
+          }
+
+          const clickHandler =
+            q.type === 'multi'
+              ? `handleMultiToggle(${q.id}, '${opt.key}')`
+              : `handleSingleSelect(${q.id}, '${opt.key}')`;
+
+          // Indikator kiri (Kotak centang untuk Multi, Huruf/Label untuk Single & TF)
+          let indicatorHTML = '';
+          if (q.type === 'multi') {
+            indicatorHTML = `
+              <span class="w-6 h-6 rounded-md border flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${keyBadgeClass}">
+                ${isSelected ? '✓' : opt.key}
+              </span>
+            `;
+          } else if (q.type === 'tf') {
+            indicatorHTML = `
+              <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${keyBadgeClass}">
+                ${opt.key === 'Benar' ? 'B' : 'S'}
+              </span>
+            `;
+          } else {
+            indicatorHTML = `
+              <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${keyBadgeClass}">
+                ${opt.key}
+              </span>
+            `;
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="${clickHandler}"
+              ${showFeedback ? 'disabled' : ''}
+              class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${optClass} ${showFeedback ? 'cursor-default' : 'cursor-pointer active:scale-[0.995]'}"
+            >
+              <div class="flex items-start gap-3">
+                ${indicatorHTML}
+                <span class="text-sm sm:text-[15px] leading-snug pt-0.5">${opt.text}</span>
+              </div>
+              ${rightIcon}
+            </button>
+          `;
+        })
+        .join('');
+
+      // Tombol "Cek Jawaban" khusus Multiple Response di Mode Latihan sebelum dicek
+      let multiActionHTML = '';
+      if (q.type === 'multi' && state.mode === 'practice' && !showFeedback) {
+        multiActionHTML = `
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <span class="text-xs text-slate-500">
+              Terpilih: <strong class="text-indigo-700">${userSel.length > 0 ? userSel.sort().join(', ') : 'Belum ada'}</strong>
+            </span>
+            <button
+              type="button"
+              onclick="checkMultiAnswer(${q.id})"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+            >
+              Cek Jawaban
+            </button>
+          </div>
+        `;
+      }
+
+      // Kotak Pembahasan
+      let explanationHTML = '';
+      if (showFeedback) {
+        const boxStyle = isCorrect
+          ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
+          : 'bg-amber-50/80 border-amber-200 text-amber-950';
+        const titleColor = isCorrect ? 'text-emerald-800' : 'text-amber-900';
+
+        explanationHTML = `
+          <div class="mt-4 p-4 rounded-xl border ${boxStyle} animate-fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider ${titleColor}">
+                Kunci Jawaban: ${q.answer.join(', ')}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed">
+              <strong>Pembahasan:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }
+
+      return `
+        <article id="question-card-${q.id}" class="bg-white rounded-2xl border ${cardBorderClass} p-5 sm:p-6 shadow-xs transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
+                No. ${q.id}
+              </span>
+              ${typeBadge}
+            </div>
+            ${statusBadge}
+          </div>
+
+          <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed mb-4">
+            ${q.question}
+          </p>
+
+          <div class="${q.type === 'tf' ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' : 'space-y-2.5'}">
+            ${optionsHTML}
+          </div>
+
+          ${multiActionHTML}
+          ${explanationHTML}
+        </article>
+      `;
+    }
+
+    // Update 1 kartu soal spesifik tanpa merender ulang seluruh halaman
+    function updateSingleCard(questionId) {
+      const q = QUESTIONS.find((item) => item.id === questionId);
+      const cardEl = document.getElementById(`question-card-${questionId}`);
+      if (q && cardEl) {
+        cardEl.outerHTML = buildQuestionCardHTML(q);
+      }
+    }
+
+    // Render seluruh daftar soal sesuai filter
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const filtered =
+        state.filter === 'all'
+          ? QUESTIONS
+          : QUESTIONS.filter((q) => q.section === state.filter);
+
+      container.innerHTML = filtered.map((q) => buildQuestionCardHTML(q)).join('');
+    }
+
+    // Update Header Stats, Progress Bar, dan Navigator Nomor
+    function updateHeaderAndNavigator() {
+      const answeredCount = QUESTIONS.filter(isQuestionAnswered).length;
+      const correctCount = QUESTIONS.filter((q) => {
+        if (state.mode === 'practice') {
+          return state.checkedMap[q.id] && isQuestionCorrect(q);
+        }
+        return state.examSubmitted && isQuestionCorrect(q);
+      }).length;
+
+      const percent = Math.round((answeredCount / QUESTIONS.length) * 100);
+      document.getElementById('statAnswered').textContent = answeredCount;
+      document.getElementById('statPercent').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+
+      const scoreWrap = document.getElementById('statScoreWrap');
+      if (state.mode === 'exam' && !state.examSubmitted) {
+        scoreWrap.classList.add('hidden');
+      } else {
+        scoreWrap.classList.remove('hidden');
+        document.getElementById('statCorrect').textContent = correctCount;
+        document.getElementById('statScore').textContent = correctCount * 2;
+      }
+
+      // Legend & Exam Submit Visibility
+      const legendAnswered = document.getElementById('legendAnswered');
+      const legendCorrect = document.getElementById('legendCorrect');
+      const legendWrong = document.getElementById('legendWrong');
+      const examSubmitBox = document.getElementById('examSubmitBox');
+      const bottomExamSubmitWrap = document.getElementById('bottomExamSubmitWrap');
+
+      if (state.mode === 'exam' && !state.examSubmitted) {
+        legendAnswered.classList.remove('hidden');
+        legendCorrect.classList.add('hidden');
+        legendWrong.classList.add('hidden');
+        examSubmitBox.classList.remove('hidden');
+        bottomExamSubmitWrap.classList.remove('hidden');
+      } else {
+        legendAnswered.classList.add('hidden');
+        legendCorrect.classList.remove('hidden');
+        legendWrong.classList.remove('hidden');
+        examSubmitBox.classList.add('hidden');
+        bottomExamSubmitWrap.classList.add('hidden');
+      }
+
+      // Render Grid Navigator 1 - 50
+      const navGrid = document.getElementById('navigatorGrid');
+      navGrid.innerHTML = QUESTIONS.map((q) => {
+        const answered = isQuestionAnswered(q);
+        const feedback = shouldShowFeedback(q);
+        const correct = isQuestionCorrect(q);
+
+        let btnClass = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+        if (feedback) {
+          if (!answered) {
+            btnClass = 'bg-slate-200 text-slate-500 border-slate-300';
+          } else if (correct) {
+            btnClass = 'bg-emerald-500 text-white border-emerald-600 font-bold';
+          } else {
+            btnClass = 'bg-rose-500 text-white border-rose-600 font-bold';
+          }
+        } else if (answered) {
+          btnClass = 'bg-indigo-600 text-white border-indigo-700 font-bold';
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="jumpToQuestion(${q.id})"
+            class="h-8 rounded-lg border text-xs font-medium transition-all flex items-center justify-center ${btnClass}"
+            title="Lompat ke Soal ${q.id}"
+          >
+            ${q.id}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderQuestions();
+      updateHeaderAndNavigator();
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+```
